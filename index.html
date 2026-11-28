@@ -41,11 +41,12 @@ body{
 
 /* ---------- 顶部 ---------- */
 header{padding:26px 0 10px}
-.brandrow{display:flex;align-items:baseline;gap:10px}
+.brandrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .brand{font-size:21px;font-weight:800;letter-spacing:-.4px}
 .clock{
   margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;
   font-size:12px;color:var(--muted);line-height:1.35;
+  max-width:100%;
 }
 .clock b{display:block;font-size:15px;color:var(--ink2);font-weight:600;letter-spacing:.5px}
 .sub{margin:8px 0 0;font-size:13px;color:var(--muted)}
@@ -125,6 +126,62 @@ header{padding:26px 0 10px}
 .credit{
   text-align:center;font-size:11px;color:var(--muted);
   letter-spacing:.8px;opacity:.75;margin:40px 0 0;
+}
+
+/* 桌面端左栏的添加按钮，手机不显示 */
+.side-add{display:none}
+.side-legend{display:none}
+
+/* ===================== 桌面布局 ===================== */
+@media (min-width: 900px){
+  body{min-height:100vh}
+  .wrap{
+    max-width:1120px;
+    display:grid;
+    grid-template-columns:320px minmax(0,1fr);
+    column-gap:56px;
+    padding:0 32px 80px;
+  }
+  header{
+    grid-column:1;grid-row:1;
+    position:sticky;top:0;align-self:start;
+    padding:44px 0 24px;
+  }
+  .brand{font-size:22px}
+  .brandrow{flex-direction:column;align-items:flex-start;gap:10px}
+  .clock{margin-left:0;text-align:left}
+  .clock b{font-size:17px}
+  .subrow{margin-top:14px}
+  .side-add{
+    display:block;width:100%;margin-top:26px;padding:15px 0;
+    border:0;border-radius:13px;background:var(--accent);color:#fff;
+    font-size:15.5px;font-weight:700;font-family:inherit;cursor:pointer;
+    box-shadow:0 8px 24px rgba(196,112,59,.28);
+    transition:transform .14s ease;
+  }
+  .side-add:active{transform:scale(.985)}
+  .side-legend{display:block;margin-top:36px}
+  .side-legend .lg-t{font-size:11px;color:var(--muted);letter-spacing:1.2px;margin-bottom:13px}
+  .side-legend .lg{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink2);margin-bottom:10px}
+  .side-legend .lg i{width:9px;height:9px;border-radius:2px;flex:0 0 auto}
+  .side-legend .lg-note{font-size:11px;color:var(--muted);margin-top:20px;line-height:1.7}
+  .list{grid-column:2;grid-row:1;margin-top:44px}  .credit{grid-column:2;grid-row:2;margin:26px 0 0}
+  body .fab{display:none}
+  .card{padding:17px 20px 17px 22px}
+  .card:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(90,70,40,.07),0 10px 26px rgba(90,70,40,.08)}
+  .c-name{font-size:18.5px}
+  .c-days b{font-size:17px}
+  .c-sub{font-size:12.5px}
+  .empty{margin-top:110px}
+
+  /* 面板改成居中卡片 */
+  body .sheet{
+    left:50%;right:auto;width:600px;
+    transform:translateX(-50%) translateY(103%);
+    border-radius:20px 20px 0 0;
+  }
+  body .sheet.on{transform:translateX(-50%) translateY(0)}
+  body .sheet-inner{max-width:600px}
 }
 
 /* 🎂 彩蛋：蛋糕 × 723 天解锁的粉色主题 */
@@ -471,6 +528,15 @@ select{
       <p class="sub" id="sub"></p>
       <div class="themesw" id="themesw"></div>
     </div>
+    <button class="side-add" id="sideAdd">＋ 添加食材</button>
+    <div class="side-legend">
+      <div class="lg-t">颜色说明</div>
+      <div class="lg"><i style="background:var(--red)"></i>已过期 / 今天到期</div>
+      <div class="lg"><i style="background:var(--orange)"></i>剩 2–3 天</div>
+      <div class="lg"><i style="background:var(--yellow)"></i>剩余低于四成</div>
+      <div class="lg"><i style="background:var(--green)"></i>还从容</div>
+      <div class="lg-note">共 498 种食材 · 数据只存在这台设备</div>
+    </div>
   </header>
   <div class="list" id="list"></div>
   <div class="credit">思維與技巧工作室 出品</div>
@@ -654,7 +720,7 @@ function baseDays(food, storage){
    状态
    ========================================================= */
 const LS_KEY = 'zhizhiv1';
-const APP_VERSION = 'v0.16';
+const APP_VERSION = 'v0.17';
 
 let state = {
   items: [],
@@ -1631,6 +1697,7 @@ function toast(msg){
 
 /* 事件绑定 */
 $('#fab').onclick = openAdd;
+$('#sideAdd').onclick = openAdd;
 $('#list').addEventListener('click', e => {
   const card = e.target.closest('.card');
   if (card) openDetail(card.dataset.id);
